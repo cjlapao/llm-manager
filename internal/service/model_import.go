@@ -204,6 +204,7 @@ func (s *ModelService) ImportModel(yamlPath string, overrides ImportOverrides) (
 		model.SpeculativeModel = y.Profile.SpeculativeModel
 		model.SpeculativeModelRevision = y.Profile.SpeculativeModelRevision
 		model.DraftSampleMethod = y.Profile.DraftSampleMethod
+		model.IndexShareForMtpIteration = y.Profile.IndexShareForMtpIteration
 		model.SupportsThinkingEffort = y.Profile.SupportsThinkingEffort
 		model.GpuMemoryUtilization = y.Profile.GpuMemoryUtilization
 	}

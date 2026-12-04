@@ -251,8 +251,8 @@ func TestFieldWhiteList_Columns(t *testing.T) {
 	if !ok {
 		t.Fatal("models white-list not found")
 	}
-	if len(modelWL.Columns) != 46 {
-		t.Errorf("models white-list has %d columns, expected 46", len(modelWL.Columns))
+	if len(modelWL.Columns) != 47 {
+		t.Errorf("models white-list has %d columns, expected 47", len(modelWL.Columns))
 	}
 
 	// Verify Container white-list

@@ -62,6 +62,7 @@ type Model struct {
 	SpeculativeModel            *string   `gorm:"column:speculative_model"`
 	SpeculativeModelRevision    *string   `gorm:"column:speculative_model_revision"`
 	DraftSampleMethod           *string   `gorm:"column:draft_sample_method"`
+	IndexShareForMtpIteration   *bool     `gorm:"column:index_share_for_mtp_iteration"`
 	SupportsThinkingEffort      *bool     `gorm:"column:supports_thinking_effort"`
 	HealthcheckJSON             string    `gorm:"type:text;column:healthcheck_json"`
 	CreatedAt                   time.Time `gorm:"autoCreateTime;column:created_at"`

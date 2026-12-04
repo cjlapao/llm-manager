@@ -711,3 +711,26 @@ func TestMergeProfileFlagsNilModel_NoModification(t *testing.T) {
 // --- Helper functions ---
 
 func intPtr(i int) *int { return &i }
+
+func TestMergeProfileFlags_SpeculativeConfigExtras(t *testing.T) {
+	params := 7.0
+	quant := 1.0
+	method := "mtp"
+	tokens := 3
+	share := true
+	m := &models.Model{
+		Slug:                      "spec-extras",
+		TotalParamsB:              &params,
+		QuantBytesPerParam:        &quant,
+		DefaultContext:            intPtr(4096),
+		SpeculativeDecoding:       &method,
+		NumSpeculativeTokens:      &tokens,
+		IndexShareForMtpIteration: &share,
+	}
+
+	got := mergeProfileFlagsWithOptions("vllm", m, []string{"--port", "8000"}, StartOverrides{})
+	want := `--speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'`
+	if !containsElement(got, want) {
+		t.Errorf("expected %q in %v", want, got)
+	}
+}

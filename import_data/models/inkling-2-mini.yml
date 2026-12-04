@@ -98,7 +98,7 @@ litellm_params:
         chat_template_kwargs:
           reasoning_effort: max
     coder:
-      suffix: -coder-thinking
+      suffix: -coder
       temperature: 0.8
       top_p: 0.95
       presence_penalty: 0.0

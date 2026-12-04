@@ -32,6 +32,7 @@ var FieldWhiteLists = map[string]FieldWhiteList{
 			"max_context", "quant_bytes_per_param", "max_num_seqs",
 			"max_num_batched_tokens", "speculative_decoding",
 			"speculative_model", "speculative_model_revision", "draft_sample_method",
+			"index_share_for_mtp_iteration",
 			"num_speculative_tokens", "created_at", "updated_at",
 		},
 	},

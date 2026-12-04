@@ -85,14 +85,15 @@ type ModelProfile struct {
 	MaxContext         *int     `yaml:"max_context"`
 	QuantBytesPerParam *float64 `yaml:"quant_bytes_per_param"`
 	// New fields for runtime tuning
-	MaxNumSeqs               *int    `yaml:"max_num_seqs"`
-	MaxNumBatchedTokens      *int    `yaml:"max_num_batched_tokens"`
-	SpeculativeDecoding      *string `yaml:"speculative_decoding"` // e.g., "mtp", "dflash", "dspark"
-	NumSpeculativeTokens     *int    `yaml:"num_speculative_tokens"`
-	SpeculativeModel         *string `yaml:"speculative_model"`
-	SpeculativeModelRevision *string `yaml:"speculative_model_revision"`
-	DraftSampleMethod        *string `yaml:"draft_sample_method"` // free text, e.g., "probabilistic"
-	SupportsThinkingEffort   *bool   `yaml:"supports_thinking_effort"`
+	MaxNumSeqs                *int    `yaml:"max_num_seqs"`
+	MaxNumBatchedTokens       *int    `yaml:"max_num_batched_tokens"`
+	SpeculativeDecoding       *string `yaml:"speculative_decoding"` // e.g., "mtp", "dflash", "dspark"
+	NumSpeculativeTokens      *int    `yaml:"num_speculative_tokens"`
+	SpeculativeModel          *string `yaml:"speculative_model"`
+	SpeculativeModelRevision  *string `yaml:"speculative_model_revision"`
+	DraftSampleMethod         *string `yaml:"draft_sample_method"` // free text, e.g., "probabilistic"
+	IndexShareForMtpIteration *bool   `yaml:"index_share_for_mtp_iteration"`
+	SupportsThinkingEffort    *bool   `yaml:"supports_thinking_effort"`
 	// GpuMemoryUtilization is an optional override for gpu_memory_utilization.
 	// When set, the auto-calculated memory utilization is bypassed and this
 	// value is used directly. Value must be in (0, 1).

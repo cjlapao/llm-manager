@@ -134,6 +134,7 @@ func (m *sqliteManager) ensureLegacyColumns() error {
 		{"models", "speculative_model", "TEXT"},
 		{"models", "speculative_model_revision", "TEXT"},
 		{"models", "draft_sample_method", "TEXT"},
+		{"models", "index_share_for_mtp_iteration", "INTEGER"},
 		{"models", "hf_revision", "TEXT"},
 	}
 	for _, c := range columns {
