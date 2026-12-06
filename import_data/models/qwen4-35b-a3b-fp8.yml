@@ -6,7 +6,7 @@
 slug: qwen4-35b-a3b-fp8
 name: "Qwen4 35B A3B FP8"
 engine: vllm
-engine_version: v9
+engine_version: qwen4
 hf_repo: "Qwen/Qwen4-35B-A3B-FP8"
 container: qwen4-35b-a3b-fp8
 port: 8036
@@ -14,7 +14,12 @@ type: llm
 subtype: chat
 environment:
   VLLM_USE_RUST_FRONTEND: "1"
-  
+  CUTE_DSL_ARCH: "sm_121a"
+  VLLM_PLE_MMAP: "1"
+  VLLM_FP8_HYBRID: "1"
+  VLLM_USE_DEEPGEMM: "0"
+  VLLM_SCALED_MM_BACKEND: "cutlass"
+
 input_token_cost: 0.000003
 output_token_cost: 0.000015
 cache_creation_input_token_cost: 0.00000375
@@ -39,14 +44,14 @@ profile:
   num_speculative_tokens: 3
   index_share_for_mtp_iteration: true
 command:
-  - ${{ .hf_repo }}
+  - serve
   - "--model ${{ .hf_repo }}"
   - "--served-model-name ${{ .slug }}"
   - "--trust-remote-code"
   - "--enable-prefix-caching"
   - "--tensor-parallel-size 1"
   - "--disable-flashinfer-autotune"
-  - "--kv-cache-dtype nvfp4"
+  - "--kv-cache-dtype fp8"
   - "--attention-config.indexer_kv_dtype fp8"
   - "--max-num-batched-tokens 8192"
   - "--enable-auto-tool-choice"
