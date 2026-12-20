@@ -56,6 +56,7 @@ type EngineVersion struct {
 	CommandArgs        string    `gorm:"type:text;default:'';column:command_args"`
 	HealthcheckJSON    string    `gorm:"type:text;column:healthcheck_json"`
 	UlimitsJSON        string    `gorm:"type:text;column:ulimits_json"`
+	SecurityOptJSON    string    `gorm:"type:text;column:security_opt_json"`
 	IPC                string    `gorm:"size:32;default:'';column:ipc"`
 	CreatedAt          time.Time `gorm:"autoCreateTime;column:created_at"`
 	UpdatedAt          time.Time `gorm:"autoUpdateTime;column:updated_at"`
@@ -190,6 +191,32 @@ func (e *EngineVersion) SetUlimits(ul map[string]interface{}) error {
 		return err
 	}
 	e.UlimitsJSON = string(b)
+	return nil
+}
+
+// GetSecurityOpt parses SecurityOptJSON into a []string.
+func (e *EngineVersion) GetSecurityOpt() []string {
+	if e.SecurityOptJSON == "" {
+		return nil
+	}
+	var opts []string
+	if err := json.Unmarshal([]byte(e.SecurityOptJSON), &opts); err != nil {
+		return nil
+	}
+	return opts
+}
+
+// SetSecurityOpt serializes a []string and stores it in SecurityOptJSON.
+func (e *EngineVersion) SetSecurityOpt(opts []string) error {
+	if len(opts) == 0 {
+		e.SecurityOptJSON = ""
+		return nil
+	}
+	b, err := json.Marshal(opts)
+	if err != nil {
+		return err
+	}
+	e.SecurityOptJSON = string(b)
 	return nil
 }
 

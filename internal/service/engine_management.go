@@ -242,6 +242,9 @@ func (s *EngineService) ShowComposition(model *models.Model, ev *models.EngineVe
 	// Build ulimits section
 	cfg.UlimitsSection = BuildUlimitsSection(ev.UlimitsJSON)
 
+	// Build security options section
+	cfg.SecurityOptSection = BuildSecurityOptSection(ev.SecurityOptJSON)
+
 	// Set IPC override (non-empty value replaces hardcoded "host")
 	if ev.IPC != "" {
 		cfg.IPCOverride = ev.IPC

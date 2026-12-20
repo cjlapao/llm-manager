@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/user/llm-manager/internal/database/models"
@@ -94,6 +95,9 @@ func (m *storageDBForOverwrite) UpdateEngineVersion(slug string, updates map[str
 			}
 			if uj, ok := updates["ulimits_json"].(string); ok {
 				m.engineVersions[i].UlimitsJSON = uj
+			}
+			if soj, ok := updates["security_opt_json"].(string); ok {
+				m.engineVersions[i].SecurityOptJSON = soj
 			}
 			if ipc, ok := updates["ipc"].(string); ok {
 				m.engineVersions[i].IPC = ipc
@@ -558,6 +562,8 @@ versions:
       retries: 3
     ulimits:
       nofile: 65535
+    security_opt:
+      - seccomp=unconfined
     ipc: host
 `
 	if err := os.WriteFile(yamlPath, []byte(yamlContent1), 0644); err != nil {
@@ -622,6 +628,8 @@ versions:
       retries: 5
     ulimits:
       nproc: 32768
+    security_opt:
+      - seccomp=unconfined
     ipc: share
 `
 	if err := os.WriteFile(yamlPath, []byte(yamlContent2), 0644); err != nil {
@@ -665,6 +673,7 @@ versions:
 		{"syslog_address", updatedVersion.SyslogAddress, "udp://10.0.0.1:514"},
 		{"syslog_facility", updatedVersion.SyslogFacility, "local0"},
 		{"deploy_gpu_count", updatedVersion.DeployGPUCount, "all"},
+		{"security_opt_json", updatedVersion.SecurityOptJSON, `["seccomp=unconfined"]`},
 		{"ipc", updatedVersion.IPC, "share"},
 	}
 
@@ -770,6 +779,61 @@ versions:
 	}
 	if skipped2 != 1 {
 		t.Errorf("expected skipped=1 on second import, got %d", skipped2)
+	}
+}
+
+func TestImportCurrentVLLMV10_BackfillsComposeOptions(t *testing.T) {
+	db := newStorageDBForOverwrite()
+	svc := NewEngineService(db)
+	engineFile := filepath.Join("..", "..", "import_data", "engines", "vllm.yml")
+
+	if _, _, _, err := svc.ImportEngineFile(engineFile, EngineImportOverrides{Overwrite: true}); err != nil {
+		t.Fatalf("initial import failed: %v", err)
+	}
+
+	for i := range db.engineVersions {
+		if db.engineVersions[i].Slug == "v10" {
+			db.engineVersions[i].UlimitsJSON = ""
+			db.engineVersions[i].SecurityOptJSON = ""
+			break
+		}
+	}
+
+	if _, _, skipped, err := svc.ImportEngineFile(engineFile, EngineImportOverrides{}); err != nil {
+		t.Fatalf("re-import failed: %v", err)
+	} else if skipped == 0 {
+		t.Fatal("expected existing engine versions to remain counted as skipped")
+	}
+
+	model := &models.Model{
+		Slug:              "v10-compose-test",
+		Name:              "v10 Compose Test",
+		Type:              "llm",
+		Container:         "v10-compose-test",
+		Port:              8034,
+		EngineType:        "vllm",
+		EngineVersionSlug: "v10",
+	}
+	cfg, err := svc.BuildComposeConfig(model)
+	if err != nil {
+		t.Fatalf("BuildComposeConfig failed: %v", err)
+	}
+	gen, err := NewComposeGenerator()
+	if err != nil {
+		t.Fatalf("NewComposeGenerator failed: %v", err)
+	}
+	composeYAML, err := gen.Generate(model, *cfg)
+	if err != nil {
+		t.Fatalf("Generate failed: %v", err)
+	}
+
+	for _, want := range []string{
+		"    security_opt:\n      - \"seccomp=unconfined\"",
+		"    ulimits:\n      memlock:\n        hard: -1\n        soft: -1",
+	} {
+		if !strings.Contains(composeYAML, want) {
+			t.Errorf("generated v10 compose is missing %q:\n%s", want, composeYAML)
+		}
 	}
 }
 

@@ -237,6 +237,7 @@ type EngineComposeConfig struct {
 	HealthCheckSection   string
 	ModelHealthcheckJSON string
 	UlimitsSection       string
+	SecurityOptSection   string
 	IPCOverride          string
 }
 
@@ -254,6 +255,7 @@ type ComposeTemplateData struct {
 	DeploySection      string
 	HealthCheckSection string
 	UlimitsSection     string
+	SecurityOptSection string
 	IPCOverride        string
 }
 
@@ -290,6 +292,9 @@ const composeTemplate = `services:
 {{- end}}
 {{- if .UlimitsSection}}
 {{.UlimitsSection}}
+{{- end}}
+{{- if .SecurityOptSection}}
+{{.SecurityOptSection}}
 {{- end}}
 {{- if .LoggingSection}}
 {{.LoggingSection}}
@@ -354,6 +359,7 @@ func (g *ComposeGenerator) GenerateWithOptions(model *models.Model, cfg EngineCo
 		DeploySection:      cfg.DeploySection,
 		HealthCheckSection: cfg.HealthCheckSection,
 		UlimitsSection:     cfg.UlimitsSection,
+		SecurityOptSection: cfg.SecurityOptSection,
 		IPCOverride:        cfg.IPCOverride,
 	}
 

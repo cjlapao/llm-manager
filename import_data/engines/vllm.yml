@@ -291,6 +291,12 @@ versions:
       - --tensor-parallel-size
       - "{{.GPU_COUNT}}"
     port: 8000
+    security_opt:
+      - seccomp=unconfined
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
   - slug: inkling-2-mini
     version: "inkling-2-mini"
     container_name: vllm-node

@@ -477,6 +477,40 @@ func TestUlimits_Rendered(t *testing.T) {
 	}
 }
 
+func TestEngineSecurityOptionsAndNestedUlimits_Rendered(t *testing.T) {
+	gen, err := NewComposeGenerator()
+	if err != nil {
+		t.Fatalf("NewComposeGenerator returned error: %v", err)
+	}
+
+	model := &models.Model{
+		Slug:      "test-engine-options",
+		Type:      "llm",
+		Container: "test-engine-options",
+		Port:      8080,
+	}
+	cfg := EngineComposeConfig{
+		Image:              "vllm/vllm-openai:latest",
+		EnvVars:            map[string]string{},
+		UlimitsSection:     BuildUlimitsSection(`{"memlock":{"soft":-1,"hard":-1}}`),
+		SecurityOptSection: BuildSecurityOptSection(`["seccomp=unconfined"]`),
+	}
+
+	composeYAML, err := gen.Generate(model, cfg)
+	if err != nil {
+		t.Fatalf("Generate returned error: %v", err)
+	}
+
+	for _, want := range []string{
+		"    security_opt:\n      - \"seccomp=unconfined\"",
+		"    ulimits:\n      memlock:\n        hard: -1\n        soft: -1",
+	} {
+		if !strings.Contains(composeYAML, want) {
+			t.Errorf("generated compose is missing %q:\n%s", want, composeYAML)
+		}
+	}
+}
+
 // TestIPC_Override verifies that when an engine version provides a non-empty
 // IPC value, the compose YAML renders that value instead of the default "host".
 func TestIPC_Override(t *testing.T) {

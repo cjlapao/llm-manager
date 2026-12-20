@@ -47,6 +47,7 @@ type yamlVersion struct {
 	CommandArgs   []string               `yaml:"command_args"`
 	Healthcheck   map[string]interface{} `yaml:"healthcheck"`
 	Ulimits       map[string]interface{} `yaml:"ulimits"`
+	SecurityOpt   []string               `yaml:"security_opt"`
 	IPC           string                 `yaml:"ipc"`
 	Port          int                    `yaml:"port"`
 }
@@ -171,6 +172,12 @@ func (s *EngineService) ImportEngineFile(yamlPath string, overrides EngineImport
 			ulJSON = string(b)
 		}
 
+		securityOptJSON := ""
+		if len(v.SecurityOpt) > 0 {
+			b, _ := json.Marshal(v.SecurityOpt)
+			securityOptJSON = string(b)
+		}
+
 		isDefault := v.Default && firstDefault
 		if isDefault {
 			firstDefault = false
@@ -196,6 +203,7 @@ func (s *EngineService) ImportEngineFile(yamlPath string, overrides EngineImport
 			CommandArgs:        cmdJSON,
 			HealthcheckJSON:    hcJSON,
 			UlimitsJSON:        ulJSON,
+			SecurityOptJSON:    securityOptJSON,
 			IPC:                v.IPC,
 		}
 
@@ -222,6 +230,7 @@ func (s *EngineService) ImportEngineFile(yamlPath string, overrides EngineImport
 					"command_args":         cmdJSON,
 					"healthcheck_json":     hcJSON,
 					"ulimits_json":         ulJSON,
+					"security_opt_json":    securityOptJSON,
 					"ipc":                  v.IPC,
 				}
 				if err := s.UpdateEngineVersion(v.Slug, updates); err != nil {
@@ -246,6 +255,27 @@ func (s *EngineService) ImportEngineFile(yamlPath string, overrides EngineImport
 			}
 			if createdBool {
 				verCreated = 1
+			} else {
+				// Backfill newly configured Compose options on existing versions
+				// without changing other version fields unless overwrite is requested.
+				existing, getErr := s.GetEngineVersionByTypeAndSlug(yf.Engine.Slug, v.Slug)
+				if getErr != nil {
+					return created, updated, skipped, fmt.Errorf("engine version %s/%s: load existing version: %w", yf.Engine.Slug, v.Slug, getErr)
+				}
+				if existing != nil {
+					updates := make(map[string]interface{})
+					if existing.UlimitsJSON == "" && ulJSON != "" {
+						updates["ulimits_json"] = ulJSON
+					}
+					if existing.SecurityOptJSON == "" && securityOptJSON != "" {
+						updates["security_opt_json"] = securityOptJSON
+					}
+					if len(updates) > 0 {
+						if err := s.UpdateEngineVersion(v.Slug, updates); err != nil {
+							return created, updated, skipped, fmt.Errorf("engine version %s/%s: backfill Compose options: %w", yf.Engine.Slug, v.Slug, err)
+						}
+					}
+				}
 			}
 		}
 		if verCreated > 0 {

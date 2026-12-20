@@ -10,7 +10,7 @@ import (
 	"gorm.io/gorm"
 )
 
-//go:embed 001_create_schema/*.sql 002_add_default_column/*.sql 003_create_engine_tables/*.sql 004_add_model_profile_columns/*.sql 005_add_runtime_tuning_columns/*.sql 006_add_cache_cost_columns/*.sql 007_add_comfyui_engine/*.sql 008_add_gpu_memory_utilization/*.sql 009_add_engine_config_columns/*.sql 010_add_model_healthcheck_column/*.sql 011_add_engine_provider/*.sql 012_add_speculative_model_column/*.sql 013_add_model_revision_and_hf_revision/*.sql 014_add_supports_thinking_effort/*.sql 015_add_draft_sample_method/*.sql 016_add_index_share_for_mtp_iteration/*.sql
+//go:embed 001_create_schema/*.sql 002_add_default_column/*.sql 003_create_engine_tables/*.sql 004_add_model_profile_columns/*.sql 005_add_runtime_tuning_columns/*.sql 006_add_cache_cost_columns/*.sql 007_add_comfyui_engine/*.sql 008_add_gpu_memory_utilization/*.sql 009_add_engine_config_columns/*.sql 010_add_model_healthcheck_column/*.sql 011_add_engine_provider/*.sql 012_add_speculative_model_column/*.sql 013_add_model_revision_and_hf_revision/*.sql 014_add_supports_thinking_effort/*.sql 015_add_draft_sample_method/*.sql 016_add_index_share_for_mtp_iteration/*.sql 017_add_engine_security_opt/*.sql
 var migrationFS embed.FS
 
 // Direction indicates which way a migration runs.
@@ -73,6 +73,7 @@ func (e *Engine) loadMigrations() error {
 		{14, "add_supports_thinking_effort", "014_add_supports_thinking_effort/up.sql", "014_add_supports_thinking_effort/down.sql"},
 		{15, "add_draft_sample_method", "015_add_draft_sample_method/up.sql", "015_add_draft_sample_method/down.sql"},
 		{16, "add_index_share_for_mtp_iteration", "016_add_index_share_for_mtp_iteration/up.sql", "016_add_index_share_for_mtp_iteration/down.sql"},
+		{17, "add_engine_security_opt", "017_add_engine_security_opt/up.sql", "017_add_engine_security_opt/down.sql"},
 	}
 
 	for _, f := range files {

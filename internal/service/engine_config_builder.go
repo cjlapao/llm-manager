@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/user/llm-manager/internal/database/models"
@@ -75,6 +76,9 @@ func (s *EngineService) BuildComposeConfig(model *models.Model) (*EngineComposeC
 
 	// Build ulimits section
 	cfg.UlimitsSection = BuildUlimitsSection(ev.UlimitsJSON)
+
+	// Build security options section
+	cfg.SecurityOptSection = BuildSecurityOptSection(ev.SecurityOptJSON)
 
 	// Set IPC override (non-empty value replaces hardcoded "host")
 	if ev.IPC != "" {
@@ -439,10 +443,42 @@ func BuildUlimitsSection(jsonStr string) string {
 
 	var sb strings.Builder
 	sb.WriteString("    ulimits:\n")
-	for k, v := range ul {
+	for _, k := range sortedKeys(ul) {
+		v := ul[k]
+		if nested, ok := v.(map[string]interface{}); ok {
+			sb.WriteString(fmt.Sprintf("      %s:\n", k))
+			for _, nestedKey := range sortedKeys(nested) {
+				sb.WriteString(fmt.Sprintf("        %s: %s\n", nestedKey, formatUlimitsValue(nested[nestedKey])))
+			}
+			continue
+		}
 		sb.WriteString(fmt.Sprintf("      %s: %s\n", k, formatUlimitsValue(v)))
 	}
 	return sb.String()
+}
+
+// BuildSecurityOptSection renders a Docker Compose security_opt list from JSON.
+func BuildSecurityOptSection(jsonStr string) string {
+	var opts []string
+	if jsonStr == "" || json.Unmarshal([]byte(jsonStr), &opts) != nil || len(opts) == 0 {
+		return ""
+	}
+
+	var sb strings.Builder
+	sb.WriteString("    security_opt:\n")
+	for _, opt := range opts {
+		sb.WriteString(fmt.Sprintf("      - %q\n", opt))
+	}
+	return sb.String()
+}
+
+func sortedKeys[V any](values map[string]V) []string {
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 // formatUlimitsValue formats a single ulimits value for YAML rendering.
